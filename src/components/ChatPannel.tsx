@@ -112,8 +112,7 @@ export function ChatPanel({ messages, sending, hasDocuments, onSend }: ChatPanel
                                 : "Upload a document on the left to get started"}
                         </h2>
                         <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                            Every factual statement includes clickable inline citations showing the exact
-                            filename, version, page number, and source excerpt.
+                            Click any fact to see its file, version, page, and quote.
                         </p>
                     </div>
                 ) : (
