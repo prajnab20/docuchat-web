@@ -294,8 +294,8 @@ export default function HomePage() {
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold text-slate-900">DocuChat RAG</h1>
-              <p className="text-xs text-slate-500">Grounded Q&A with verifiable citations</p>
+              <h1 className="text-xl font-semibold text-slate-900">DocChat</h1>
+              <p className="text-xs text-slate-500">Your files, ready to answer.</p>
             </div>
           </div>
 
@@ -326,7 +326,7 @@ export default function HomePage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder="test@example.com"
                 className="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -373,7 +373,7 @@ export default function HomePage() {
             <div className="p-1.5 bg-indigo-600 text-white rounded-lg">
               <FileText className="w-4 h-4" />
             </div>
-            <span className="font-semibold text-slate-900 text-sm">DocuChat RAG</span>
+            <span className="font-semibold text-slate-900 text-sm">DocChat</span>
           </div>
           <button
             onClick={handleLogout}

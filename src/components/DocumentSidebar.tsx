@@ -51,7 +51,7 @@ export function DocumentSidebar({
                     <div className="p-1.5 bg-indigo-600 text-white rounded-lg">
                         <FileText className="w-4 h-4" />
                     </div>
-                    <span className="font-semibold text-slate-900 text-sm">DocuChat RAG</span>
+                    <span className="font-semibold text-slate-900 text-sm">DocChat</span>
                 </div>
                 <button
                     onClick={onLogout}

@@ -42,7 +42,7 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
                         <FileText className="w-5 h-5" />
                     </div>
                     <div>
-                        <h1 className="text-xl font-semibold text-slate-900">DocuChat RAG</h1>
+                        <h1 className="text-xl font-semibold text-slate-900">DocChat</h1>
                         <p className="text-xs text-slate-500">Grounded Q&A with verifiable citations</p>
                     </div>
                 </div>
