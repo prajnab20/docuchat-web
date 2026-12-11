@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Loader2 } from "lucide-react";
+import { FileText, Loader2, Eye, EyeOff } from "lucide-react";
 import { api } from "../lib/api";
 import { User } from "../types";
 
@@ -13,8 +13,17 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
     const [mode, setMode] = useState<"login" | "signup">("login");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+
+    function handleModeSwitch(nextMode: "login" | "signup") {
+        setMode(nextMode);
+        setEmail("");
+        setPassword("");
+        setShowPassword(false);
+        setError("");
+    }
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -26,6 +35,9 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
                 mode === "signup"
                     ? await api.signup(email, password)
                     : await api.login(email, password);
+            setEmail("");
+            setPassword("");
+            setShowPassword(false);
             onSuccess(result.token, result.user);
         } catch (err: any) {
             setError(err.message || "Authentication failed");
@@ -50,10 +62,7 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
                 <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg mb-6">
                     <button
                         type="button"
-                        onClick={() => {
-                            setMode("login");
-                            setError("");
-                        }}
+                        onClick={() => handleModeSwitch("login")}
                         className={`py-1.5 text-sm font-medium rounded-md transition ${mode === "login"
                             ? "bg-white text-slate-900 shadow-xs"
                             : "text-slate-600 hover:text-slate-900"
@@ -63,10 +72,7 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
                     </button>
                     <button
                         type="button"
-                        onClick={() => {
-                            setMode("signup");
-                            setError("");
-                        }}
+                        onClick={() => handleModeSwitch("signup")}
                         className={`py-1.5 text-sm font-medium rounded-md transition ${mode === "signup"
                             ? "bg-white text-slate-900 shadow-xs"
                             : "text-slate-600 hover:text-slate-900"
@@ -76,11 +82,13 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
                         <input
                             type="email"
+                            name="docuchat-email"
+                            autoComplete="off"
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
@@ -91,15 +99,27 @@ export function AuthForm({ onSuccess }: AuthFormProps) {
 
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
-                        <input
-                            type="password"
-                            required
-                            minLength={6}
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Minimum 6 characters"
-                            className="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
+                        <div className="relative">
+                            <input
+                                type={showPassword ? "text" : "password"}
+                                name="docuchat-password"
+                                autoComplete="new-password"
+                                required
+                                minLength={6}
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                placeholder="Minimum 6 characters"
+                                className="w-full px-3.5 py-2 pr-10 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword((prev) => !prev)}
+                                aria-label={showPassword ? "Hide password" : "Show password"}
+                                className="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600"
+                            >
+                                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            </button>
+                        </div>
                     </div>
 
                     {error && (

@@ -12,6 +12,8 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
 interface User {
@@ -84,6 +86,7 @@ export default function HomePage() {
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
 
@@ -108,6 +111,15 @@ export default function HomePage() {
     setUser(null);
     setDocuments([]);
     setMessages([]);
+    setInput("");
+    setExpandedDocId(null);
+    setOpenCitationKey(null);
+    setBannerError("");
+    setAuthMode("login");
+    setEmail("");
+    setPassword("");
+    setShowPassword(false);
+    setAuthError("");
   }, []);
 
   const fetchDocs = useCallback(
@@ -144,6 +156,14 @@ export default function HomePage() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, sending]);
 
+  function handleAuthModeSwitch(mode: "login" | "signup") {
+    setAuthMode(mode);
+    setEmail("");
+    setPassword("");
+    setShowPassword(false);
+    setAuthError("");
+  }
+
   async function handleAuthSubmit(e: React.FormEvent) {
     e.preventDefault();
     setAuthError("");
@@ -158,6 +178,9 @@ export default function HomePage() {
       const data = await parseJson<{ token: string; user: User }>(res);
       localStorage.setItem("docuchat_token", data.token);
       localStorage.setItem("docuchat_user", JSON.stringify(data.user));
+      setEmail("");
+      setPassword("");
+      setShowPassword(false);
       setToken(data.token);
       setUser(data.user);
       setBannerError("");
@@ -217,14 +240,10 @@ export default function HomePage() {
       });
       await parseJson<{ deleted: boolean }>(res);
       setDocuments((prev) => prev.filter((d) => d._id !== doc._id));
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          role: "assistant",
-          content: `Deleted "${doc.filename}" and purged all of its indexed chunks.`,
-        },
-      ]);
+      setExpandedDocId((prev) => (prev === doc._id ? null : prev));
+      setMessages([]);
+      setInput("");
+      setOpenCitationKey(null);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) handleLogout();
       else setBannerError(err instanceof Error ? err.message : "Delete failed");
@@ -287,7 +306,7 @@ export default function HomePage() {
 
   if (!token || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
+      <div key="auth-screen" className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
         <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
           <div className="flex items-center gap-2.5 mb-6">
             <div className="p-2 bg-indigo-600 text-white rounded-lg">
@@ -304,10 +323,7 @@ export default function HomePage() {
               <button
                 key={mode}
                 type="button"
-                onClick={() => {
-                  setAuthMode(mode);
-                  setAuthError("");
-                }}
+                onClick={() => handleAuthModeSwitch(mode)}
                 className={`py-1.5 text-sm font-medium rounded-md transition ${authMode === mode
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
@@ -318,11 +334,13 @@ export default function HomePage() {
             ))}
           </div>
 
-          <form onSubmit={handleAuthSubmit} className="space-y-4">
+          <form onSubmit={handleAuthSubmit} autoComplete="off" className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
               <input
                 type="email"
+                name="docuchat-email"
+                autoComplete="off"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -333,15 +351,27 @@ export default function HomePage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
-                className="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="docuchat-password"
+                  autoComplete="new-password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 6 characters"
+                  className="w-full px-3.5 py-2 pr-10 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             {authError && (
